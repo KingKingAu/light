@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://bov0ikkkf0r1i"]
 
-[ext_resource type="Texture2D" uid="uid://cwoc4vdadkd03" path="res://icon.svg" id="1_hyk8p"]
 [ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert.gdshader" id="1_iuonh"]
 [ext_resource type="Script" uid="uid://bt1p0rqvcijb7" path="res://scenes/main/main.gd" id="1_l3cfh"]
 [ext_resource type="PackedScene" uid="uid://468bkq0e3qb7" path="res://scenes/light/light.tscn" id="3_k2fmo"]
+[ext_resource type="PackedScene" uid="uid://bw0isg8hh5d66" path="res://scenes/player/player.tscn" id="3_l3cfh"]
+[ext_resource type="FontFile" uid="uid://7t8fn8sfr30c" path="res://assets/3x5_Pixel_Font_Pack_v1.1/3x5_TTF/3x5_Notched_Adjusted-Regular.ttf" id="5_6q06x"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nnguc"]
 radius = 16.0
@@ -21,11 +22,15 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vom5j"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_ow5a4"]
+radius = 512.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k2fmo"]
 shader = ExtResource("1_iuonh")
 
-[node name="main" type="Node2D" unique_id=940087049]
+[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player")]
 script = ExtResource("1_l3cfh")
+player = NodePath("player")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1294809244]
 anchors_preset = 15
@@ -53,18 +58,51 @@ shape = SubResource("CircleShape2D_nnguc")
 shadow_enabled = true
 texture = SubResource("GradientTexture2D_5tsr8")
 
+[node name="arena" type="Area2D" parent="." unique_id=1143819658]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="arena" unique_id=1033808619]
+shape = SubResource("CircleShape2D_ow5a4")
+
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=2058471258]
 color = Color(0, 0, 0, 1)
-
-[node name="Icon" type="Sprite2D" parent="." unique_id=1834972420]
-visible = false
-material = SubResource("ShaderMaterial_vom5j")
-position = Vector2(75, 81)
-texture = ExtResource("1_hyk8p")
 
 [node name="light" parent="." unique_id=645800455 node_paths=PackedStringArray("main") instance=ExtResource("3_k2fmo")]
 position = Vector2(1000, 0)
 main = NodePath("..")
 
+[node name="player" parent="." unique_id=645111577 instance=ExtResource("3_l3cfh")]
+position = Vector2(-210, 198)
+
+[node name="ui" type="Control" parent="." unique_id=2018843957]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -640.0
+offset_top = -640.0
+offset_right = 640.0
+offset_bottom = 640.0
+
+[node name="MarginContainer" type="MarginContainer" parent="ui" unique_id=931764317]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
+
+[node name="score" type="Label" parent="ui/MarginContainer" unique_id=1287790853]
+material = SubResource("ShaderMaterial_k2fmo")
+layout_mode = 2
+size_flags_horizontal = 16
+size_flags_vertical = 16
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 128
+text = "0"
+
 [connection signal="mouse_entered" from="light collision" to="." method="_on_light_collision_mouse_entered"]
 [connection signal="mouse_exited" from="light collision" to="." method="_on_light_collision_mouse_exited"]
+[connection signal="body_entered" from="arena" to="." method="_on_arena_body_entered"]
+[connection signal="body_exited" from="arena" to="." method="_on_arena_body_exited"]

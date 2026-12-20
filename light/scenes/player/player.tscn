@@ -1,3 +1,28 @@
 [gd_scene format=3 uid="uid://bw0isg8hh5d66"]
 
-[node name="player" type="CharacterBody2D" unique_id=645111577]
+[ext_resource type="Texture2D" uid="uid://cwoc4vdadkd03" path="res://icon.svg" id="1_8afob"]
+[ext_resource type="Script" uid="uid://dcrmj2nkcfx0m" path="res://scenes/player/player.gd" id="1_dovo2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_x7p2l"]
+radius = 8.0
+
+[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("raycast", "shadow_timer")]
+script = ExtResource("1_dovo2")
+raycast = NodePath("RayCast2D")
+shadow_timer = NodePath("Timer")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1397806250]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_8afob")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=134945212]
+shape = SubResource("CircleShape2D_x7p2l")
+
+[node name="RayCast2D" type="RayCast2D" parent="." unique_id=1858450999]
+collision_mask = 4
+
+[node name="Timer" type="Timer" parent="." unique_id=1890516133]
+wait_time = 0.15
+one_shot = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
