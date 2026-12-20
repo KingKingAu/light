@@ -4,7 +4,9 @@
 [ext_resource type="Script" uid="uid://bt1p0rqvcijb7" path="res://scenes/main/main.gd" id="1_l3cfh"]
 [ext_resource type="PackedScene" uid="uid://468bkq0e3qb7" path="res://scenes/light/light.tscn" id="3_k2fmo"]
 [ext_resource type="PackedScene" uid="uid://bw0isg8hh5d66" path="res://scenes/player/player.tscn" id="3_l3cfh"]
+[ext_resource type="Script" uid="uid://l7khcpb4svdb" path="res://scenes/main/generator.gd" id="4_ow5a4"]
 [ext_resource type="FontFile" uid="uid://7t8fn8sfr30c" path="res://assets/3x5_Pixel_Font_Pack_v1.1/3x5_TTF/3x5_Notched_Adjusted-Regular.ttf" id="5_6q06x"]
+[ext_resource type="PackedScene" uid="uid://dtl0rvlnawn3t" path="res://platform/platform.tscn" id="5_hujxm"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nnguc"]
 radius = 16.0
@@ -28,11 +30,27 @@ radius = 512.0
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k2fmo"]
 shader = ExtResource("1_iuonh")
 
-[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player")]
+[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player", "cam", "score_lab")]
 script = ExtResource("1_l3cfh")
 player = NodePath("player")
+cam = NodePath("Camera2D")
+score_lab = NodePath("Camera2D/ui/MarginContainer/score")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1294809244]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2124655675]
+
+[node name="light collision" type="StaticBody2D" parent="Camera2D" unique_id=452853860]
+collision_layer = 2
+collision_mask = 2
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Camera2D/light collision" unique_id=1883069747]
+shape = SubResource("CircleShape2D_nnguc")
+
+[node name="PointLight2D" type="PointLight2D" parent="Camera2D/light collision" unique_id=1611605889]
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_5tsr8")
+
+[node name="ColorRect" type="ColorRect" parent="Camera2D" unique_id=1294809244]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -44,36 +62,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=2124655675]
+[node name="arena" type="Area2D" parent="Camera2D" unique_id=1143819658]
 
-[node name="light collision" type="StaticBody2D" parent="." unique_id=452853860]
-collision_layer = 2
-collision_mask = 2
-input_pickable = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="light collision" unique_id=1883069747]
-shape = SubResource("CircleShape2D_nnguc")
-
-[node name="PointLight2D" type="PointLight2D" parent="light collision" unique_id=1611605889]
-shadow_enabled = true
-texture = SubResource("GradientTexture2D_5tsr8")
-
-[node name="arena" type="Area2D" parent="." unique_id=1143819658]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="arena" unique_id=1033808619]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Camera2D/arena" unique_id=1033808619]
 shape = SubResource("CircleShape2D_ow5a4")
 
-[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=2058471258]
+[node name="CanvasModulate" type="CanvasModulate" parent="Camera2D" unique_id=2058471258]
 color = Color(0, 0, 0, 1)
 
-[node name="light" parent="." unique_id=645800455 node_paths=PackedStringArray("main") instance=ExtResource("3_k2fmo")]
-position = Vector2(1000, 0)
-main = NodePath("..")
-
-[node name="player" parent="." unique_id=645111577 instance=ExtResource("3_l3cfh")]
-position = Vector2(-210, 198)
-
-[node name="ui" type="Control" parent="." unique_id=2018843957]
+[node name="ui" type="Control" parent="Camera2D" unique_id=2018843957]
 layout_mode = 3
 anchors_preset = 0
 offset_left = -640.0
@@ -81,7 +78,7 @@ offset_top = -640.0
 offset_right = 640.0
 offset_bottom = 640.0
 
-[node name="MarginContainer" type="MarginContainer" parent="ui" unique_id=931764317]
+[node name="MarginContainer" type="MarginContainer" parent="Camera2D/ui" unique_id=931764317]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -93,7 +90,7 @@ theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 32
 
-[node name="score" type="Label" parent="ui/MarginContainer" unique_id=1287790853]
+[node name="score" type="Label" parent="Camera2D/ui/MarginContainer" unique_id=1287790853]
 material = SubResource("ShaderMaterial_k2fmo")
 layout_mode = 2
 size_flags_horizontal = 16
@@ -102,7 +99,21 @@ theme_override_fonts/font = ExtResource("5_6q06x")
 theme_override_font_sizes/font_size = 128
 text = "0"
 
-[connection signal="mouse_entered" from="light collision" to="." method="_on_light_collision_mouse_entered"]
-[connection signal="mouse_exited" from="light collision" to="." method="_on_light_collision_mouse_exited"]
-[connection signal="body_entered" from="arena" to="." method="_on_arena_body_entered"]
-[connection signal="body_exited" from="arena" to="." method="_on_arena_body_exited"]
+[node name="light" parent="." unique_id=645800455 node_paths=PackedStringArray("main") instance=ExtResource("3_k2fmo")]
+position = Vector2(1000, 0)
+main = NodePath("..")
+
+[node name="player" parent="." unique_id=645111577 node_paths=PackedStringArray("light") instance=ExtResource("3_l3cfh")]
+position = Vector2(0, 200)
+JUMP_VELOCITY = -750.0
+light = NodePath("../Camera2D/light collision")
+
+[node name="generator" type="Node2D" parent="." unique_id=1223622600]
+script = ExtResource("4_ow5a4")
+platform = ExtResource("5_hujxm")
+
+[connection signal="mouse_entered" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_entered"]
+[connection signal="mouse_exited" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_exited"]
+[connection signal="body_entered" from="Camera2D/arena" to="." method="_on_arena_body_entered"]
+[connection signal="body_exited" from="Camera2D/arena" to="." method="_on_arena_body_exited"]
+[connection signal="platform_changed" from="player" to="." method="_on_player_platform_changed"]

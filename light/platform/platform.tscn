@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://dtl0rvlnawn3t"]
+
+[ext_resource type="Script" uid="uid://gixiv013g3ep" path="res://platform/platform.gd" id="1_x2c4s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w5ddp"]
+size = Vector2(160, 40)
+
+[node name="platform" type="StaticBody2D" unique_id=591310532]
+script = ExtResource("1_x2c4s")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=2033857797]
+custom_minimum_size = Vector2(160, 40)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2022963457]
+shape = SubResource("RectangleShape2D_w5ddp")
+one_way_collision = true
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1515807819]
+rect = Rect2(-80, -20, 160, 40)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

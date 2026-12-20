@@ -2,27 +2,47 @@
 
 [ext_resource type="Texture2D" uid="uid://cwoc4vdadkd03" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://dcrmj2nkcfx0m" path="res://scenes/player/player.gd" id="1_dovo2"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert.gdshader" id="2_gmlin"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dovo2"]
+shader = ExtResource("2_gmlin")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_x7p2l"]
 radius = 8.0
 
-[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("raycast", "shadow_timer")]
+[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("lightcast", "shadow_timer", "coyote_timer", "jump_buffer_timer", "platcast")]
 script = ExtResource("1_dovo2")
-raycast = NodePath("RayCast2D")
-shadow_timer = NodePath("Timer")
+SPEED = 550.0
+JUMP_VELOCITY = -900.0
+lightcast = NodePath("light")
+shadow_timer = NodePath("death")
+shadow_grave_time = 0.5
+coyote_timer = NodePath("coyote")
+jump_buffer_timer = NodePath("jump buffer")
+platcast = NodePath("platform")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=1397806250]
+material = SubResource("ShaderMaterial_dovo2")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_8afob")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=134945212]
+position = Vector2(0, 24)
 shape = SubResource("CircleShape2D_x7p2l")
 
-[node name="RayCast2D" type="RayCast2D" parent="." unique_id=1858450999]
+[node name="light" type="RayCast2D" parent="." unique_id=1858450999]
 collision_mask = 4
 
-[node name="Timer" type="Timer" parent="." unique_id=1890516133]
+[node name="death" type="Timer" parent="." unique_id=1890516133]
 wait_time = 0.15
 one_shot = true
 
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[node name="jump buffer" type="Timer" parent="." unique_id=943289354]
+one_shot = true
+
+[node name="coyote" type="Timer" parent="." unique_id=1804868888]
+one_shot = true
+
+[node name="platform" type="RayCast2D" parent="." unique_id=432814663]
+
+[connection signal="timeout" from="death" to="." method="_on_timer_timeout"]
