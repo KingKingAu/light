@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://468bkq0e3qb7"]
+
+[ext_resource type="Script" uid="uid://lteyngpyommb" path="res://scenes/light/light.gd" id="1_nnguc"]
+[ext_resource type="Script" uid="uid://wqrys1qqaepd" path="res://scenes/light/occluder.gd" id="2_137ra"]
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_k2fmo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_137ra"]
+
+[node name="light" type="RigidBody2D" unique_id=1602383889 node_paths=PackedStringArray("occluder", "collider")]
+collision_layer = 2
+collision_mask = 2
+gravity_scale = 0.0
+script = ExtResource("1_nnguc")
+occluder = NodePath("LightOccluder2D")
+collider = NodePath("CollisionShape2D")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=740174233]
+occluder = SubResource("OccluderPolygon2D_k2fmo")
+script = ExtResource("2_137ra")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=304623724]
+shape = SubResource("CircleShape2D_137ra")

@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://bov0ikkkf0r1i"]
+
+[ext_resource type="Texture2D" uid="uid://cwoc4vdadkd03" path="res://icon.svg" id="1_hyk8p"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert.gdshader" id="1_iuonh"]
+[ext_resource type="Script" uid="uid://bt1p0rqvcijb7" path="res://scenes/main/main.gd" id="1_l3cfh"]
+[ext_resource type="PackedScene" uid="uid://468bkq0e3qb7" path="res://scenes/light/light.tscn" id="3_k2fmo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nnguc"]
+radius = 16.0
+
+[sub_resource type="Gradient" id="Gradient_vom5j"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0.999, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_5tsr8"]
+gradient = SubResource("Gradient_vom5j")
+width = 1024
+height = 1024
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vom5j"]
+shader = ExtResource("1_iuonh")
+
+[node name="main" type="Node2D" unique_id=940087049]
+script = ExtResource("1_l3cfh")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1294809244]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -640.0
+offset_top = -640.0
+offset_right = 640.0
+offset_bottom = 640.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2124655675]
+
+[node name="light collision" type="StaticBody2D" parent="." unique_id=452853860]
+collision_layer = 2
+collision_mask = 2
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="light collision" unique_id=1883069747]
+shape = SubResource("CircleShape2D_nnguc")
+
+[node name="PointLight2D" type="PointLight2D" parent="light collision" unique_id=1611605889]
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_5tsr8")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=2058471258]
+color = Color(0, 0, 0, 1)
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1834972420]
+visible = false
+material = SubResource("ShaderMaterial_vom5j")
+position = Vector2(75, 81)
+texture = ExtResource("1_hyk8p")
+
+[node name="light" parent="." unique_id=645800455 node_paths=PackedStringArray("main") instance=ExtResource("3_k2fmo")]
+position = Vector2(1000, 0)
+main = NodePath("..")
+
+[connection signal="mouse_entered" from="light collision" to="." method="_on_light_collision_mouse_entered"]
+[connection signal="mouse_exited" from="light collision" to="." method="_on_light_collision_mouse_exited"]
