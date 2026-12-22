@@ -37,6 +37,8 @@ const SAVE_PATH := "user://highscore_lab.cfg"
 
 @export var cursor: Node
 
+@export var palette: ColorRect
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -122,7 +124,7 @@ func add_score(amount):
 		if player.health == 1:
 			player.health += 1
 			var t = create_tween().set_trans(Tween.TRANS_QUINT)
-			t.tween_property(heart2, "modulate:a", 1.0, 1)
+			t.tween_property(heart2, "offset_transform_scale", Vector2.ONE, 1)
 			heal.pitch_scale = randf_range(2.25, 2.75)
 			heal.play()
 	
@@ -183,6 +185,7 @@ func _on_fall_body_entered(body: Node2D) -> void:
 	if body == player:
 		player.damage()
 		player.velocity.y = player.JUMP_VELOCITY * 2 * player.speed_modifier
+		player.slamming = false
 
 func hitstop(duration: float = 0.5, time_scale: float = 0.05):
 	Engine.time_scale = time_scale

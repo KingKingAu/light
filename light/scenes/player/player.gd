@@ -136,11 +136,11 @@ func damage():
 	hurt.pitch_scale = randf_range(0.9, 1.1)
 	hurt.play()
 	
-	var t = create_tween().set_trans(Tween.TRANS_QUINT)
+	var t = create_tween().set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
 	if health == 1:
-		t.tween_property(main.heart2, "modulate:a", 0.0, 1)
+		t.tween_property(main.heart2, "offset_transform_scale", Vector2.ZERO, 0.5)
 	elif health == 0:
-		t.tween_property(main.heart1, "modulate:a", 0.0, 1)
+		t.tween_property(main.heart1, "offset_transform_scale", Vector2.ZERO, 0.5)
 	
 	if health <= 0:
 		die()

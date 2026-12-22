@@ -10,11 +10,14 @@
 [ext_resource type="PackedScene" uid="uid://dtl0rvlnawn3t" path="res://scenes/platform/platform.tscn" id="5_hujxm"]
 [ext_resource type="Texture2D" uid="uid://dfnak32jisgsm" path="res://assets/art/crown.png" id="5_ouso4"]
 [ext_resource type="PackedScene" uid="uid://dwhjtl80dixx3" path="res://scenes/ui/volume slider/volume_slider.tscn" id="6_blune"]
+[ext_resource type="FontFile" uid="uid://b368ecaypo1c6" path="res://assets/3x5_Pixel_Font_Pack_v1.1/3x5_TTF/3x5_Notched_Mono-Regular.ttf" id="7_ou6is"]
 [ext_resource type="Script" uid="uid://befnxylu1yqiu" path="res://scenes/main/spawner.gd" id="8_yyfjg"]
 [ext_resource type="PackedScene" uid="uid://b42al1q217qf5" path="res://scenes/enemy/enemy.tscn" id="9_b1x3f"]
 [ext_resource type="AudioStream" uid="uid://cbgpiibedomsk" path="res://assets/audio/Week 28 - Batteries Not Included AA.ogg" id="13_th5th"]
 [ext_resource type="AudioStream" uid="uid://7eq2gopgxin2" path="res://assets/audio/jump.wav" id="14_7smn1"]
 [ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert&dissolve.gdshader" id="15_raeie"]
+[ext_resource type="Shader" uid="uid://b0w5h85b4exmq" path="res://assets/shaders/colour_change.gdshader" id="16_hxu8e"]
+[ext_resource type="Script" uid="uid://ddsoi27ac1di6" path="res://scenes/ui/palette.gd" id="17_nvumn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nnguc"]
 radius = 16.0
@@ -84,6 +87,40 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pg34l"]
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m4h2d"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_necax"]
+bg_color = Color(0, 0, 0, 1)
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="Theme" id="Theme_ou6is"]
+default_font = ExtResource("5_6q06x")
+ColorPicker/constants/h_width = 16
+ColorPicker/constants/sv_height = 120
+ColorPicker/constants/sv_width = 120
+PopupPanel/fonts/title_font = ExtResource("5_6q06x")
+PopupPanel/styles/panel = SubResource("StyleBoxFlat_necax")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ou6is"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r4lks"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blune"]
 bg_color = Color(1, 1, 1, 1)
 
@@ -105,7 +142,12 @@ shader = ExtResource("15_raeie")
 shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_nvumn")
 shader_parameter/dissolve_value = 1.0
 
-[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player", "pointlight", "arena", "light", "generator", "spawner", "cam", "game_ui", "score_lab", "heart1", "heart2", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "music", "heal", "cursor")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_raeie"]
+shader = ExtResource("16_hxu8e")
+shader_parameter/dark_colour = Color(0, 0, 0, 1)
+shader_parameter/light_colour = Color(1, 1, 1, 1)
+
+[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player", "pointlight", "arena", "light", "generator", "spawner", "cam", "game_ui", "score_lab", "heart1", "heart2", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "music", "heal", "cursor", "palette")]
 script = ExtResource("1_l3cfh")
 player = NodePath("player")
 pointlight = NodePath("Camera2D/light collision/PointLight2D")
@@ -126,7 +168,8 @@ crown = NodePath("Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/V
 button = NodePath("Camera2D/ui/menu/MarginContainer/VBoxContainer/Button")
 music = NodePath("music")
 heal = NodePath("heal")
-cursor = NodePath("cursor")
+cursor = NodePath("Camera2D/cursor")
+palette = NodePath("Camera2D/palette")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2124655675]
 
@@ -207,6 +250,7 @@ custom_minimum_size = Vector2(147, 128)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 17
+offset_transform_enabled = true
 texture = ExtResource("4_ouso4")
 
 [node name="heart2" type="TextureRect" parent="Camera2D/ui/game ui/hearts fill" unique_id=337906629]
@@ -216,6 +260,7 @@ custom_minimum_size = Vector2(147, 128)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 17
+offset_transform_enabled = true
 texture = ExtResource("4_ouso4")
 
 [node name="hearts hollow" type="HBoxContainer" parent="Camera2D/ui/game ui" unique_id=1569346614]
@@ -355,6 +400,46 @@ text = "SFX"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="HBoxContainer2" type="HBoxContainer" parent="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1586453576]
+layout_mode = 2
+
+[node name="preset" type="Button" parent="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=1951562558]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("7_ou6is")
+theme_override_styles/normal = SubResource("StyleBoxFlat_pg34l")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pg34l")
+theme_override_styles/hover = SubResource("StyleBoxFlat_m4h2d")
+text = "THEME"
+
+[node name="dark" type="ColorPickerButton" parent="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=123170367]
+z_index = 2
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+theme = SubResource("Theme_ou6is")
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ou6is")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ou6is")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ou6is")
+edit_alpha = false
+edit_intensity = false
+
+[node name="light" type="ColorPickerButton" parent="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=564638849]
+z_index = 2
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+theme = SubResource("Theme_ou6is")
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_styles/normal = SubResource("StyleBoxFlat_r4lks")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_r4lks")
+theme_override_styles/hover = SubResource("StyleBoxFlat_r4lks")
+color = Color(1, 1, 1, 1)
+edit_alpha = false
+edit_intensity = false
+
 [node name="Button" type="Button" parent="Camera2D/ui/menu/MarginContainer/VBoxContainer" unique_id=1560064263]
 custom_minimum_size = Vector2(400, 220)
 layout_mode = 2
@@ -389,6 +474,47 @@ one_shot = true
 position = Vector2(0, 725)
 shape = SubResource("WorldBoundaryShape2D_blune")
 
+[node name="BackBufferCopy" type="BackBufferCopy" parent="Camera2D" unique_id=378738016]
+copy_mode = 2
+
+[node name="cursor" type="ColorRect" parent="Camera2D" unique_id=709392073]
+material = SubResource("ShaderMaterial_kieav")
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = -2.0
+mouse_filter = 2
+
+[node name="ColorRect2" type="ColorRect" parent="Camera2D/cursor" unique_id=745793139]
+use_parent_material = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = -3.0
+offset_right = 5.0
+offset_bottom = 5.0
+mouse_filter = 2
+
+[node name="BackBufferCopy2" type="BackBufferCopy" parent="Camera2D" unique_id=699645649]
+copy_mode = 2
+
+[node name="palette" type="ColorRect" parent="Camera2D" unique_id=1354631109 node_paths=PackedStringArray("dark", "light")]
+z_index = 1
+material = SubResource("ShaderMaterial_raeie")
+custom_minimum_size = Vector2(2222, 2222)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1111.0
+offset_top = -1111.0
+offset_right = 1111.0
+offset_bottom = 1111.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_nvumn")
+dark = NodePath("../ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/dark")
+light = NodePath("../ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/light")
+
 [node name="light" parent="." unique_id=645800455 node_paths=PackedStringArray("main") instance=ExtResource("3_k2fmo")]
 visible = false
 position = Vector2(1000, 0)
@@ -419,26 +545,13 @@ volume_db = -20.0
 pitch_scale = 2.5
 bus = &"sfx"
 
-[node name="cursor" type="ColorRect" parent="." unique_id=709392073]
-material = SubResource("ShaderMaterial_kieav")
-offset_left = -4.0
-offset_top = -4.0
-offset_right = 4.0
-offset_bottom = -2.0
-mouse_filter = 2
-
-[node name="ColorRect2" type="ColorRect" parent="cursor" unique_id=745793139]
-use_parent_material = true
-layout_mode = 0
-offset_left = 3.0
-offset_top = -3.0
-offset_right = 5.0
-offset_bottom = 5.0
-
 [connection signal="mouse_entered" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_entered"]
 [connection signal="mouse_exited" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_exited"]
 [connection signal="body_entered" from="Camera2D/arena" to="." method="_on_arena_body_entered"]
 [connection signal="body_exited" from="Camera2D/arena" to="." method="_on_arena_body_exited"]
+[connection signal="pressed" from="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/preset" to="Camera2D/palette" method="_on_preset_pressed"]
+[connection signal="color_changed" from="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/dark" to="Camera2D/palette" method="_on_dark_color_changed"]
+[connection signal="color_changed" from="Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2/light" to="Camera2D/palette" method="_on_light_color_changed"]
 [connection signal="timeout" from="Camera2D/enemy spawner/Timer" to="Camera2D/enemy spawner" method="_on_timer_timeout"]
 [connection signal="body_entered" from="Camera2D/fall" to="." method="_on_fall_body_entered"]
 [connection signal="platform_changed" from="player" to="." method="_on_player_platform_changed"]
