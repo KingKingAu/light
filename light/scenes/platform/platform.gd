@@ -16,7 +16,6 @@ var original_pos_x: float
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	icon.material = icon.material.duplicate()
 	disappearing = false
 	original_pos_x = position.x
 	current_type = Type.values().pick_random()
@@ -26,6 +25,7 @@ func _ready() -> void:
 				Type.NORMAL:
 					pass
 				Type.FRAGILE:
+					icon.material = icon.material.duplicate()
 					current_type = Type.NORMAL
 				Type.MOVING:
 					var list = Type.values().duplicate()

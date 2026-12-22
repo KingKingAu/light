@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+static var dust_initial_load := false
+
 signal platform_changed
 signal player_death
 
@@ -46,6 +48,10 @@ var slamming := false
 
 func _ready() -> void:
 	dead = false
+	
+	if !dust_initial_load:
+		dust.restart()
+		dust_initial_load = true
 
 func _physics_process(delta: float) -> void:
 	if !main.playing:
@@ -88,11 +94,11 @@ func _physics_process(delta: float) -> void:
 			slamming = false
 			velocity.y = JUMP_VELOCITY * 1.2 * speed_modifier
 			icon.scale = icon_initial_scale * Vector2(1.45, 0.55)
-			dust.amount = 32
+			dust.amount = 16
 			land.pitch_scale = randf_range(0.4, 0.6)
 		else:
 			icon.scale = icon_initial_scale * Vector2(1.35, 0.65)
-			dust.amount = 8
+			dust.amount = 4
 			land.pitch_scale = randf_range(0.7, 0.9)
 		land.play()
 		dust.restart()
