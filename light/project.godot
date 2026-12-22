@@ -15,6 +15,10 @@ run/main_scene="uid://bov0ikkkf0r1i"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Autoload="*uid://b53o0831keqv"
+
 [display]
 
 window/size/viewport_width=1280
@@ -120,6 +124,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 2d_physics/layer_2="light collision to block occluder from covering light"
 2d_physics/layer_3="occluder raycast detector"
+2d_physics/layer_4="player"
 
 [physics]
 

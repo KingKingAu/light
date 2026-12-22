@@ -1,11 +1,15 @@
 extends CharacterBody2D
 
-signal platform_changed()
+signal platform_changed
+signal player_death
+
+@export var main: Node2D
 
 @export var max_health := 2
 var health := max_health
 @export var SPEED = 300.0
 @export var JUMP_VELOCITY = -400.0
+var speed_modifier := 1.0
 
 @export var light: StaticBody2D
 @export var lightcast: RayCast2D
@@ -20,15 +24,31 @@ var health := max_health
 @export var platcast: RayCast2D
 var current_platform: StaticBody2D
 
+@export var icon: Sprite2D
+@export var icon_initial_scale := Vector2.ONE
+
+@export var invincible_timer: Timer
+
+@export var jump: AudioStreamPlayer
+@export var land: AudioStreamPlayer
+@export var hurt: AudioStreamPlayer
+
 var in_shadow := false
 var was_on_floor := false
 
+var platforms: Array[StaticBody2D]
+
+var dead := false
+
+func _ready() -> void:
+	dead = false
 
 func _physics_process(delta: float) -> void:
-	
+	if !main.playing:
+		return
 	var direction := Input.get_axis("left", "right")
 	if direction:
-		velocity.x = direction * SPEED
+		velocity.x = direction * SPEED * speed_modifier
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 	
@@ -39,27 +59,49 @@ func _physics_process(delta: float) -> void:
 		jump_buffer_timer.start(jump_buffer_time)
 	
 	if (is_on_floor() or coyote_timer.time_left) and jump_buffer_timer.time_left:
-		velocity.y = JUMP_VELOCITY
+		velocity.y = JUMP_VELOCITY * speed_modifier
 		coyote_timer.stop()
 		jump_buffer_timer.stop()
+		
+		jump.pitch_scale = randf_range(0.9, 1.1)
+		jump.play()
 	
 	elif Input.is_action_just_released("jump") and velocity.y < 0:
 		velocity.y /= 2.0
 	
-	if not is_on_floor():
+	if !is_on_floor():
 		velocity += get_gravity() * delta
+		icon.scale = icon.scale.lerp(icon_initial_scale * Vector2(0.65, 1.35), 20.0 * delta)
+	
+	if is_on_floor() and !was_on_floor:
+		icon.scale = icon_initial_scale * Vector2(1.35, 0.65)
+		land.pitch_scale = randf_range(0.7, 0.9)
+		land.play()
 	
 	was_on_floor = is_on_floor()
 	
 	lightcast.target_position = light.global_position - global_position
 	
 	if (lightcast.is_colliding() or in_shadow) and shadow_timer.is_stopped():
-		shadow_timer.start()
+		shadow_timer.start(shadow_grave_time)
+		
+	elif !lightcast.is_colliding() and !in_shadow:
+		shadow_timer.stop()
+	
+	var ratio: float
+	if !shadow_timer.is_stopped() and !invincible_timer.time_left:
+		ratio = shadow_timer.time_left / shadow_grave_time
+	else:
+		ratio = move_toward(icon.material.get_shader_parameter("dissolve_value"), 1.0, delta / shadow_grave_time)
+	icon.material.set_shader_parameter("dissolve_value", ratio)
+
 	
 	if platcast.get_collider() != current_platform and platcast.get_collider():
 		current_platform = platcast.get_collider()
+		platforms.append(current_platform)
 		platform_changed.emit()
 	
+	icon.scale = icon.scale.lerp(icon_initial_scale * Vector2.ONE, delta * 20.0)
 	
 	move_and_slide()
 
@@ -67,9 +109,23 @@ func _on_timer_timeout() -> void:
 	damage()
 
 func damage():
+	if invincible_timer.time_left or dead:
+		return
+	invincible_timer.start()
 	health -= 1
+	
+	hurt.pitch_scale = randf_range(0.9, 1.1)
+	hurt.play()
+	
+	var t = create_tween().set_trans(Tween.TRANS_QUINT)
+	if health == 1:
+		t.tween_property(main.heart2, "modulate:a", 0.0, 1)
+	elif health == 0:
+		t.tween_property(main.heart1, "modulate:a", 0.0, 1)
+	
 	if health <= 0:
 		die()
 
 func die():
-	get_tree().reload_current_scene()
+	dead = true
+	player_death.emit()

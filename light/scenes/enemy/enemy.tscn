@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://b42al1q217qf5"]
+
+[ext_resource type="Script" uid="uid://bvavsbuwwc52y" path="res://scenes/enemy/enemy.gd" id="1_40wdo"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert&dissolve.gdshader" id="1_a3pup"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_40wdo"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tjssy"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_40wdo")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tjssy"]
+resource_local_to_scene = true
+shader = ExtResource("1_a3pup")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_tjssy")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="Gradient" id="Gradient_a3pup"]
+offsets = PackedFloat32Array(0.999, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gmlin"]
+gradient = SubResource("Gradient_a3pup")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_a3pup"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_40wdo"]
+noise = SubResource("FastNoiseLite_a3pup")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gl05p"]
+resource_local_to_scene = true
+shader = ExtResource("1_a3pup")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_40wdo")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tjssy"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cwlon"]
+noise = SubResource("FastNoiseLite_tjssy")
+
+[sub_resource type="Gradient" id="Gradient_40wdo"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_a3pup"]
+gradient = SubResource("Gradient_40wdo")
+width = 128
+height = 128
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gmlin"]
+radius = 16.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a3pup"]
+size = Vector2(16, 4)
+
+[node name="enemy" type="Area2D" unique_id=1895012896 node_paths=PackedStringArray("lightcast")]
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("1_40wdo")
+lightcast = NodePath("light")
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=1369454058]
+copy_mode = 2
+
+[node name="normal" type="Sprite2D" parent="." unique_id=832019931]
+visible = false
+material = SubResource("ShaderMaterial_tjssy")
+scale = Vector2(0.25, 0.25)
+texture = SubResource("GradientTexture2D_gmlin")
+
+[node name="fast" type="Polygon2D" parent="." unique_id=344862421]
+visible = false
+material = SubResource("ShaderMaterial_gl05p")
+scale = Vector2(0.25, 0.25)
+color = Color(1, 1, 1, 0)
+texture = SubResource("NoiseTexture2D_cwlon")
+polygon = PackedVector2Array(-44, 44, 0, -60, 44, 44)
+uv = PackedVector2Array(84, 172, 128, 68, 172, 172)
+
+[node name="tank" type="Sprite2D" parent="." unique_id=1373744177]
+visible = false
+material = SubResource("ShaderMaterial_tjssy")
+scale = Vector2(0.25, 0.25)
+texture = SubResource("GradientTexture2D_a3pup")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=94266044]
+shape = SubResource("CircleShape2D_gmlin")
+
+[node name="light" type="RayCast2D" parent="." unique_id=1250418646]
+collision_mask = 4
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=221869846]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1273390749]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_a3pup")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

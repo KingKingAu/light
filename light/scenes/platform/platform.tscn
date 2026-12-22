@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://dtl0rvlnawn3t"]
+
+[ext_resource type="Script" uid="uid://gixiv013g3ep" path="res://scenes/platform/platform.gd" id="1_x2c4s"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert&dissolve.gdshader" id="2_7j252"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_7j252"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_34mie"]
+resource_local_to_scene = true
+width = 160
+height = 40
+noise = SubResource("FastNoiseLite_7j252")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b1x3f"]
+resource_local_to_scene = true
+shader = ExtResource("2_7j252")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_34mie")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_34mie"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_j0qm6"]
+resource_local_to_scene = true
+width = 160
+height = 40
+noise = SubResource("FastNoiseLite_34mie")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7j252"]
+resource_local_to_scene = true
+shader = ExtResource("2_7j252")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_j0qm6")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w5ddp"]
+size = Vector2(160, 40)
+
+[node name="platform" type="AnimatableBody2D" unique_id=591057311 node_paths=PackedStringArray("icon", "fragile_icon", "fragile")]
+script = ExtResource("1_x2c4s")
+icon = NodePath("ColorRect")
+fragile_icon = NodePath("fragile/ColorRect2")
+fragile = NodePath("fragile")
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=1882083095]
+copy_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=2033857797]
+material = SubResource("ShaderMaterial_b1x3f")
+custom_minimum_size = Vector2(160, 40)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="fragile" type="Node2D" parent="." unique_id=825201017]
+visible = false
+
+[node name="BackBufferCopy2" type="BackBufferCopy" parent="fragile" unique_id=337442673]
+copy_mode = 2
+
+[node name="ColorRect2" type="ColorRect" parent="fragile" unique_id=649583937]
+material = SubResource("ShaderMaterial_7j252")
+custom_minimum_size = Vector2(140, 20)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = -10.0
+offset_right = 70.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2022963457]
+shape = SubResource("RectangleShape2D_w5ddp")
+one_way_collision = true
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1515807819]
+rect = Rect2(-80, -20, 160, 40)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

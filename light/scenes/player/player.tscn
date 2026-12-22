@@ -1,16 +1,34 @@
 [gd_scene format=3 uid="uid://bw0isg8hh5d66"]
 
-[ext_resource type="Texture2D" uid="uid://cwoc4vdadkd03" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://dcrmj2nkcfx0m" path="res://scenes/player/player.gd" id="1_dovo2"]
-[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert.gdshader" id="2_gmlin"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert&dissolve.gdshader" id="2_gmlin"]
+[ext_resource type="AudioStream" uid="uid://7eq2gopgxin2" path="res://assets/audio/jump.wav" id="3_p47bc"]
+[ext_resource type="AudioStream" uid="uid://ujhska0y1fyp" path="res://assets/audio/land.wav" id="4_75vfm"]
+[ext_resource type="AudioStream" uid="uid://ba27q00f27uw5" path="res://assets/audio/die.wav" id="5_0owmy"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dovo2"]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_gmlin"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_lvxji"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_gmlin")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_40wdo"]
+resource_local_to_scene = true
 shader = ExtResource("2_gmlin")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_lvxji")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="Gradient" id="Gradient_dovo2"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_th5th"]
+gradient = SubResource("Gradient_dovo2")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_x7p2l"]
-radius = 8.0
+radius = 16.0
 
-[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("lightcast", "shadow_timer", "coyote_timer", "jump_buffer_timer", "platcast")]
+[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("lightcast", "shadow_timer", "coyote_timer", "jump_buffer_timer", "platcast", "icon", "invincible_timer", "jump", "land", "hurt")]
+collision_layer = 9
 script = ExtResource("1_dovo2")
 SPEED = 550.0
 JUMP_VELOCITY = -900.0
@@ -20,14 +38,24 @@ shadow_grave_time = 0.5
 coyote_timer = NodePath("coyote")
 jump_buffer_timer = NodePath("jump buffer")
 platcast = NodePath("platform")
+icon = NodePath("Icon")
+icon_initial_scale = Vector2(0.5, 1)
+invincible_timer = NodePath("invincibility")
+jump = NodePath("jump")
+land = NodePath("land")
+hurt = NodePath("hurt")
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=580867338]
+copy_mode = 2
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=1397806250]
-material = SubResource("ShaderMaterial_dovo2")
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("1_8afob")
+material = SubResource("ShaderMaterial_40wdo")
+position = Vector2(0, -4)
+scale = Vector2(0.5, 1)
+texture = SubResource("GradientTexture2D_th5th")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=134945212]
-position = Vector2(0, 24)
+position = Vector2(0, 12)
 shape = SubResource("CircleShape2D_x7p2l")
 
 [node name="light" type="RayCast2D" parent="." unique_id=1858450999]
@@ -44,5 +72,23 @@ one_shot = true
 one_shot = true
 
 [node name="platform" type="RayCast2D" parent="." unique_id=432814663]
+
+[node name="invincibility" type="Timer" parent="." unique_id=150334872]
+one_shot = true
+
+[node name="jump" type="AudioStreamPlayer" parent="." unique_id=1611177705]
+stream = ExtResource("3_p47bc")
+volume_db = -20.0
+bus = &"sfx"
+
+[node name="land" type="AudioStreamPlayer" parent="." unique_id=1562626561]
+stream = ExtResource("4_75vfm")
+volume_db = -15.0
+bus = &"sfx"
+
+[node name="hurt" type="AudioStreamPlayer" parent="." unique_id=1122413227]
+stream = ExtResource("5_0owmy")
+volume_db = -10.0
+bus = &"sfx"
 
 [connection signal="timeout" from="death" to="." method="_on_timer_timeout"]
