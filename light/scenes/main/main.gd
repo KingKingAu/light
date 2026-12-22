@@ -120,7 +120,7 @@ func add_score(amount):
 	score += amount
 	score_lab.text = str(score)
 	
-	if score % 25 == 0:
+	if score % 25 == 0 and score > 0:
 		if player.health == 1:
 			player.health += 1
 			var t = create_tween().set_trans(Tween.TRANS_QUINT)
