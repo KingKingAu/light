@@ -57,11 +57,12 @@ radius = 16.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a3pup"]
 size = Vector2(16, 4)
 
-[node name="enemy" type="Area2D" unique_id=1895012896 node_paths=PackedStringArray("lightcast")]
+[node name="enemy" type="Area2D" unique_id=1895012896 node_paths=PackedStringArray("lightcast", "static_collisionshape")]
 collision_layer = 0
 collision_mask = 9
 script = ExtResource("1_40wdo")
 lightcast = NodePath("light")
+static_collisionshape = NodePath("StaticBody2D/CollisionShape2D")
 
 [node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=1369454058]
 copy_mode = 2

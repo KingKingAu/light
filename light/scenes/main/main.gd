@@ -5,6 +5,8 @@ signal game_start
 static var skip_start_menu := false
 
 @export var player: CharacterBody2D
+@export var pointlight: PointLight2D
+@export var arena: Area2D
 @export var light: RigidBody2D
 @export var generator: Node2D
 @export var spawner: Node2D
@@ -33,8 +35,12 @@ const SAVE_PATH := "user://highscore_lab.cfg"
 @export var music: AudioStreamPlayer
 @export var heal: AudioStreamPlayer
 
+@export var cursor: Node
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	Engine.time_scale = 1
 	playing = false
 	
 	music.play(Autoload.music_progress)
@@ -64,7 +70,6 @@ func _ready() -> void:
 	playing = true
 	game_start.emit()
 	
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	score = -1
 	
 	heart1.material = heart1.material.duplicate()
@@ -74,8 +79,9 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if playing:
-		cam.position.y -= clamp(score / 20.0 + .25, .75, 1.75)
+		cam.position.y -= clamp(score / 20.0 + .25, .75, 1.75) * delta * 60.0
 		player.speed_modifier = clamp(score / 20.0, 1.0, 1.25)
+	cursor.global_position = get_global_mouse_position()
 
 func _on_light_collision_mouse_entered() -> void:
 	is_mouse_overlap = true
@@ -119,6 +125,15 @@ func add_score(amount):
 			t.tween_property(heart2, "modulate:a", 1.0, 1)
 			heal.pitch_scale = randf_range(2.25, 2.75)
 			heal.play()
+	
+	if score > 50:
+		if pointlight.scale.x > 0.5:
+			var s = clamp(1.0 - (score-50) * 0.01, 0.75, 1.0)
+			
+			var t = create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
+			t.tween_property(pointlight, "scale", Vector2(s, s), 0.1)
+			t.tween_property(arena, "scale", Vector2(s, s), 0.1)
+	
 
 func load_highscore_lab():
 	var config := ConfigFile.new()
@@ -128,7 +143,7 @@ func load_highscore_lab():
 
 
 func _on_player_player_death() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Engine.time_scale = 1
 	score_of_round.text = "Score: " + str(score)
 	crown.hide()
 	
@@ -166,6 +181,16 @@ func _on_player_player_death() -> void:
 
 func _on_fall_body_entered(body: Node2D) -> void:
 	if body == player:
-		if player.health == 2:
-			player.damage()
-			player.velocity.y = player.JUMP_VELOCITY * 2
+		player.damage()
+		player.velocity.y = player.JUMP_VELOCITY * 2 * player.speed_modifier
+
+func hitstop(duration: float = 0.5, time_scale: float = 0.05):
+	Engine.time_scale = time_scale
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1
+	screenshake()
+
+func screenshake(strength: float = 5.0, duration: float = 0.1) -> void:
+	cam.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+	await get_tree().create_timer(duration, true, false, true).timeout
+	cam.offset = Vector2.ZERO

@@ -10,7 +10,7 @@ func _ready() -> void:
 	collider.shape.radius = occluder.radius
 
 func _physics_process(delta: float) -> void:
-	if !main.is_mouse_overlap:
+	if !main.is_mouse_overlap and delta != 0:
 		linear_velocity = (get_global_mouse_position() - global_position) / delta / 5.0
 	else:
 		linear_velocity = Vector2.ZERO

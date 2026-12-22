@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://b42al1q217qf5" path="res://scenes/enemy/enemy.tscn" id="9_b1x3f"]
 [ext_resource type="AudioStream" uid="uid://cbgpiibedomsk" path="res://assets/audio/Week 28 - Batteries Not Included AA.ogg" id="13_th5th"]
 [ext_resource type="AudioStream" uid="uid://7eq2gopgxin2" path="res://assets/audio/jump.wav" id="14_7smn1"]
+[ext_resource type="Shader" uid="uid://dsnuvg7dwdj4m" path="res://assets/shaders/invert&dissolve.gdshader" id="15_raeie"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nnguc"]
 radius = 16.0
@@ -86,11 +87,29 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blune"]
 bg_color = Color(1, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_raeie"]
+bg_color = Color(0, 0, 0, 1)
+
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_blune"]
 
-[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player", "light", "generator", "spawner", "cam", "game_ui", "score_lab", "heart1", "heart2", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "music", "heal")]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hxu8e"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_nvumn"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_hxu8e")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kieav"]
+resource_local_to_scene = true
+shader = ExtResource("15_raeie")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_nvumn")
+shader_parameter/dissolve_value = 1.0
+
+[node name="main" type="Node2D" unique_id=940087049 node_paths=PackedStringArray("player", "pointlight", "arena", "light", "generator", "spawner", "cam", "game_ui", "score_lab", "heart1", "heart2", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "music", "heal", "cursor")]
 script = ExtResource("1_l3cfh")
 player = NodePath("player")
+pointlight = NodePath("Camera2D/light collision/PointLight2D")
+arena = NodePath("Camera2D/arena")
 light = NodePath("light")
 generator = NodePath("generator")
 spawner = NodePath("Camera2D/enemy spawner")
@@ -107,6 +126,7 @@ crown = NodePath("Camera2D/ui/menu/MarginContainer/VBoxContainer/HBoxContainer/V
 button = NodePath("Camera2D/ui/menu/MarginContainer/VBoxContainer/Button")
 music = NodePath("music")
 heal = NodePath("heal")
+cursor = NodePath("cursor")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2124655675]
 
@@ -149,6 +169,7 @@ offset_left = -640.0
 offset_top = -640.0
 offset_right = 640.0
 offset_bottom = 640.0
+mouse_filter = 2
 
 [node name="game ui" type="MarginContainer" parent="Camera2D/ui" unique_id=931764317]
 layout_mode = 1
@@ -340,13 +361,13 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("5_6q06x")
 theme_override_font_sizes/font_size = 128
 theme_override_styles/normal = SubResource("StyleBoxFlat_blune")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_blune")
-theme_override_styles/hover = SubResource("StyleBoxFlat_blune")
+theme_override_styles/hover = SubResource("StyleBoxFlat_raeie")
 text = "PLAY"
 
 [node name="enemy spawner" type="Node2D" parent="Camera2D" unique_id=1880483784 node_paths=PackedStringArray("main", "player", "centre", "arena", "timer")]
@@ -375,7 +396,7 @@ main = NodePath("..")
 
 [node name="player" parent="." unique_id=645111577 node_paths=PackedStringArray("main", "light") instance=ExtResource("3_l3cfh")]
 visible = false
-position = Vector2(0, 200)
+position = Vector2(0, 250)
 main = NodePath("..")
 JUMP_VELOCITY = -750.0
 light = NodePath("../Camera2D/light collision")
@@ -397,6 +418,22 @@ stream = ExtResource("14_7smn1")
 volume_db = -20.0
 pitch_scale = 2.5
 bus = &"sfx"
+
+[node name="cursor" type="ColorRect" parent="." unique_id=709392073]
+material = SubResource("ShaderMaterial_kieav")
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = -2.0
+mouse_filter = 2
+
+[node name="ColorRect2" type="ColorRect" parent="cursor" unique_id=745793139]
+use_parent_material = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = -3.0
+offset_right = 5.0
+offset_bottom = 5.0
 
 [connection signal="mouse_entered" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_entered"]
 [connection signal="mouse_exited" from="Camera2D/light collision" to="." method="_on_light_collision_mouse_exited"]

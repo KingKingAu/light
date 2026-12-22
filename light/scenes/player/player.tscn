@@ -27,7 +27,24 @@ gradient = SubResource("Gradient_dovo2")
 [sub_resource type="CircleShape2D" id="CircleShape2D_x7p2l"]
 radius = 16.0
 
-[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("lightcast", "shadow_timer", "coyote_timer", "jump_buffer_timer", "platcast", "icon", "invincible_timer", "jump", "land", "hurt")]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_p47bc"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_75vfm"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_p47bc")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_raeie"]
+resource_local_to_scene = true
+shader = ExtResource("2_gmlin")
+shader_parameter/dissolve_texture = SubResource("NoiseTexture2D_75vfm")
+shader_parameter/dissolve_value = 1.0
+
+[sub_resource type="Curve" id="Curve_7smn1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="player" type="CharacterBody2D" unique_id=645111577 node_paths=PackedStringArray("lightcast", "shadow_timer", "coyote_timer", "jump_buffer_timer", "platcast", "icon", "invincible_timer", "jump", "land", "hurt", "dust")]
 collision_layer = 9
 script = ExtResource("1_dovo2")
 SPEED = 550.0
@@ -44,6 +61,7 @@ invincible_timer = NodePath("invincibility")
 jump = NodePath("jump")
 land = NodePath("land")
 hurt = NodePath("hurt")
+dust = NodePath("dust")
 
 [node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=580867338]
 copy_mode = 2
@@ -90,5 +108,22 @@ bus = &"sfx"
 stream = ExtResource("5_0owmy")
 volume_db = -10.0
 bus = &"sfx"
+
+[node name="BackBufferCopy2" type="BackBufferCopy" parent="." unique_id=1683322510]
+copy_mode = 2
+
+[node name="dust" type="CPUParticles2D" parent="." unique_id=1956832257]
+material = SubResource("ShaderMaterial_raeie")
+position = Vector2(0, 28)
+emitting = false
+lifetime = 0.25
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, 1)
+spread = 85.0
+initial_velocity_min = 120.0
+initial_velocity_max = 240.0
+scale_amount_max = 10.0
+scale_amount_curve = SubResource("Curve_7smn1")
 
 [connection signal="timeout" from="death" to="." method="_on_timer_timeout"]

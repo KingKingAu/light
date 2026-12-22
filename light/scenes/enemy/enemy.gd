@@ -3,6 +3,8 @@ extends Area2D
 @export var lightcast: RayCast2D
 var icon
 
+@export var static_collisionshape: CollisionShape2D
+
 @onready var icons = [$normal, $fast, $tank]
 
 var main: Node2D
@@ -22,14 +24,12 @@ var tank_hp := tank_max_hp
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	if main.score < 10:
+	if main.score < 20:
 		current_type = Type.NORMAL
-	elif main.score < 20:
-		current_type = [Type.NORMAL, Type.FAST].pick_random()
 	elif main.score < 30:
-		current_type = [Type.NORMAL, Type.FAST, Type.TANK].pick_random()
-	else: # just in case i want to add more
-		current_type = Type.values().pick_random()
+		current_type = [Type.NORMAL, Type.NORMAL, Type.FAST].pick_random()
+	else:
+		current_type = [Type.NORMAL, Type.NORMAL, Type.NORMAL, Type.FAST, Type.FAST, Type.TANK].pick_random()
 	
 	match current_type:
 		Type.NORMAL:
@@ -67,6 +67,8 @@ func _process(delta: float) -> void:
 			return
 		
 		dying = true
+		static_collisionshape.disabled = true
+		
 		var t = create_tween().set_trans(Tween.TRANS_QUINT)
 		t.tween_property(icon, "material:shader_parameter/dissolve_value", 0.0, 1)
 		

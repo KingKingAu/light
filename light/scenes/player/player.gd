@@ -33,12 +33,16 @@ var current_platform: StaticBody2D
 @export var land: AudioStreamPlayer
 @export var hurt: AudioStreamPlayer
 
+@export var dust: CPUParticles2D
+
 var in_shadow := false
 var was_on_floor := false
 
 var platforms: Array[StaticBody2D]
 
 var dead := false
+
+var slamming := false
 
 func _ready() -> void:
 	dead = false
@@ -72,11 +76,26 @@ func _physics_process(delta: float) -> void:
 	if !is_on_floor():
 		velocity += get_gravity() * delta
 		icon.scale = icon.scale.lerp(icon_initial_scale * Vector2(0.65, 1.35), 20.0 * delta)
+		
+		if Input.is_action_just_pressed("down"):
+			velocity.y = -JUMP_VELOCITY
+			slamming = true
+			icon.scale = icon.scale.lerp(icon_initial_scale * Vector2(0.55, 1.45), 20.0 * delta)
 	
 	if is_on_floor() and !was_on_floor:
-		icon.scale = icon_initial_scale * Vector2(1.35, 0.65)
-		land.pitch_scale = randf_range(0.7, 0.9)
+		if slamming:
+			main.hitstop(0.1, 0)
+			slamming = false
+			velocity.y = JUMP_VELOCITY * 1.2 * speed_modifier
+			icon.scale = icon_initial_scale * Vector2(1.45, 0.55)
+			dust.amount = 32
+			land.pitch_scale = randf_range(0.4, 0.6)
+		else:
+			icon.scale = icon_initial_scale * Vector2(1.35, 0.65)
+			dust.amount = 8
+			land.pitch_scale = randf_range(0.7, 0.9)
 		land.play()
+		dust.restart()
 	
 	was_on_floor = is_on_floor()
 	
@@ -125,7 +144,10 @@ func damage():
 	
 	if health <= 0:
 		die()
+	else:
+		main.hitstop(0.1)
 
 func die():
+	Engine.time_scale = 1
 	dead = true
 	player_death.emit()
